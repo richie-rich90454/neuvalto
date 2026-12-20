@@ -1007,4 +1007,6 @@ function App() {
     </main>
   )
 }
-render(() => <App />, document.getElementById('root')!)
+const root = document.getElementById('root')!
+root.textContent = ''
+render(() => <App />, root)
