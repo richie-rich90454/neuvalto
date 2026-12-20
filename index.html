@@ -4,15 +4,103 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#080c13" />
+
+    <title>neuvalto · Planet &amp; Civilization Simulator</title>
     <meta
       name="description"
-      content="Generate a planet, guide a civilization, and compare two futures from the same starting year."
+      content="Generate a fictional planet, grow a civilization, and compare two futures from the same snapshot. A free browser-based worldbuilding simulator."
     />
+    <meta name="author" content="richie-rich90454" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <link rel="canonical" href="https://richie-rich90454.github.io/neuvalto/" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="neuvalto" />
+    <meta property="og:title" content="neuvalto · The Atlas of Possible Worlds" />
+    <meta
+      property="og:description"
+      content="Generate a fictional planet, grow a civilization, and compare two futures from the same snapshot. A free browser-based worldbuilding simulator."
+    />
+    <meta property="og:url" content="https://richie-rich90454.github.io/neuvalto/" />
+    <meta property="og:image" content="https://richie-rich90454.github.io/neuvalto/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="neuvalto, the Atlas of Possible Worlds" />
+    <meta property="og:locale" content="en_US" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="neuvalto · The Atlas of Possible Worlds" />
+    <meta
+      name="twitter:description"
+      content="Generate a fictional planet, grow a civilization, and compare two futures from the same snapshot. Free, in your browser."
+    />
+    <meta name="twitter:image" content="https://richie-rich90454.github.io/neuvalto/og.png" />
+
     <link rel="icon" type="image/svg+xml" href="./neuvalto.svg" />
-    <title>neuvalto — The Atlas of Possible Worlds</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://richie-rich90454.github.io/neuvalto/#website",
+            "url": "https://richie-rich90454.github.io/neuvalto/",
+            "name": "neuvalto",
+            "alternateName": "The Atlas of Possible Worlds",
+            "description": "A browser-based worldbuilding simulator: generate a planet, grow a civilization, compare futures.",
+            "inLanguage": "en"
+          },
+          {
+            "@type": "WebApplication",
+            "@id": "https://richie-rich90454.github.io/neuvalto/#app",
+            "name": "neuvalto",
+            "url": "https://richie-rich90454.github.io/neuvalto/",
+            "description": "Generate a fictional planet, grow a civilization, and compare two futures from the same snapshot.",
+            "applicationCategory": "GameApplication",
+            "applicationSubCategory": "Worldbuilding simulator",
+            "operatingSystem": "Any",
+            "browserRequirements": "Requires JavaScript and a modern browser.",
+            "isAccessibleForFree": true,
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+            "image": "https://richie-rich90454.github.io/neuvalto/og.png",
+            "screenshot": "https://richie-rich90454.github.io/neuvalto/og.png",
+            "license": "https://github.com/richie-rich90454/neuvalto/blob/main/LICENSE",
+            "author": {
+              "@type": "Person",
+              "name": "richie-rich90454",
+              "url": "https://github.com/richie-rich90454"
+            },
+            "publisher": { "@id": "https://richie-rich90454.github.io/neuvalto/#website" },
+            "inLanguage": "en"
+          }
+        ]
+      }
+    </script>
   </head>
   <body style="margin: 0; background: #080c13; color: #f2efe7">
-    <div id="root"></div>
+    <div id="root">
+      <main
+        style="
+          max-width: 40rem;
+          margin: 0 auto;
+          padding: 3rem 1.5rem;
+          font-family: system-ui, sans-serif;
+          line-height: 1.6;
+        "
+      >
+        <h1>neuvalto · The Atlas of Possible Worlds</h1>
+        <p>
+          A browser-based computational exhibition. Generate a fictional planet, develop a
+          civilization, and compare two futures from the same historical snapshot.
+        </p>
+        <p>
+          This interactive atlas needs JavaScript. The source code and documentation are on
+          <a href="https://github.com/richie-rich90454/neuvalto" style="color: #e3b080">GitHub</a>.
+        </p>
+      </main>
+    </div>
     <script type="module" src="./src/main.tsx"></script>
   </body>
 </html>

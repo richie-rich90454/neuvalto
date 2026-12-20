@@ -1,0 +1,18 @@
+{
+  "name": "neuvalto",
+  "short_name": "neuvalto",
+  "description": "The Atlas of Possible Worlds: generate a planet, grow a civilization, compare futures.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#080c13",
+  "theme_color": "#080c13",
+  "icons": [
+    {
+      "src": "./neuvalto.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

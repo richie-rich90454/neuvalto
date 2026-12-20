@@ -1,10 +1,11 @@
 # neuvalto — The Atlas of Possible Worlds
 
-<img src="public/neuvalto.svg" width="72" alt="neuvalto icon">
-
 [![Deploy](https://github.com/richie-rich90454/neuvalto/actions/workflows/deploy.yml/badge.svg)](https://github.com/richie-rich90454/neuvalto/actions/workflows/deploy.yml)
+[![CI](https://github.com/richie-rich90454/neuvalto/actions/workflows/ci.yml/badge.svg)](https://github.com/richie-rich90454/neuvalto/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/richie-rich90454/neuvalto?style=social)](https://github.com/richie-rich90454/neuvalto)
+
+[![neuvalto, the Atlas of Possible Worlds](public/og.png)](https://richie-rich90454.github.io/neuvalto/)
 
 *A world is inherited. Its future is not.*
 
