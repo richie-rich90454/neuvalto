@@ -1,8 +1,16 @@
 # neuvalto — The Atlas of Possible Worlds
 
+<img src="public/neuvalto.svg" width="72" alt="neuvalto icon">
+
+[![Deploy](https://github.com/richie-rich90454/neuvalto/actions/workflows/deploy.yml/badge.svg)](https://github.com/richie-rich90454/neuvalto/actions/workflows/deploy.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![GitHub stars](https://img.shields.io/github/stars/richie-rich90454/neuvalto?style=social)](https://github.com/richie-rich90454/neuvalto)
+
 *A world is inherited. Its future is not.*
 
 A browser-only computational exhibition. Generate a fictional planet, develop a civilization and compare two futures from the same historical snapshot.
+
+**[Open the live demo](https://richie-rich90454.github.io/neuvalto/)** — no install, no account.
 
 ## Run locally
 
@@ -42,3 +50,11 @@ Upload the **contents** of `dist/` or the extracted production archive to a stat
 - Each world supports 500 years, one comparison, two independently adjustable futures and one local save slot per browser origin. Navigation state and camera position are transient. Export JSON before clearing browser data or moving hosts. The model is an educational abstraction with illustrative coefficients, unsuitable for forecasting real societies. See Methodology in the app for equations and limits.
 
 Bundled asset and library notices are in `public/ThirdPartyNotices.txt`.
+
+## Contributing
+
+Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md). For security problems, follow [SECURITY.md](SECURITY.md) instead of opening a public issue.
+
+## License
+
+[MIT](LICENSE) © 2026 richie-rich90454
