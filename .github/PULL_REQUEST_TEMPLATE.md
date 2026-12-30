@@ -6,5 +6,5 @@
 
 <!-- Commands run, browsers checked, screenshots if useful. -->
 
-- [ ] `npm test` passes
-- [ ] `npm run build` passes
+- [ ] `pnpm test` passes
+- [ ] `pnpm build` passes

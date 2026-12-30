@@ -1,4 +1,5 @@
-import { createEffect, createSignal, onCleanup, onMount, Show, For, type JSX } from 'solid-js'
+import { createEffect, createSignal, onSettled, Show, For } from 'solid-js'
+import type { JSX } from '@solidjs/web'
 import { gsap } from 'gsap'
 import { createNoise2D } from 'simplex-noise'
 import { clamp, random, type World } from './geography'
@@ -76,7 +77,7 @@ export function Tool(p: {
 export const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 export function Sky() {
   let el!: HTMLCanvasElement
-  onMount(() => {
+  onSettled(() => {
     function fill() {
       const w = (el.width = el.clientWidth),
         h = (el.height = el.clientHeight),
@@ -127,7 +128,7 @@ export function Sky() {
     }
     const observer = new ResizeObserver(fill)
     observer.observe(el)
-    onCleanup(() => observer.disconnect())
+    return () => observer.disconnect()
   })
   return <canvas class="sky" ref={el} aria-hidden="true" />
 }
@@ -275,14 +276,13 @@ export function Planet(p: PlanetProps) {
       dirty = false
     }
   }
-  function apply() {
+  function apply(w: World, s: Snapshot | undefined, l: Layer) {
     if (!tex || !engine) return
-    const l = p.layer
     if (l === 'terrain') engine.setMap(tex, true)
     else if (l === 'environment' || l === 'population') {
-      if (!p.s) return
-      engine.setMap(overlay(p.w, l, p.s), false)
-    } else engine.setMap(overlay(p.w, l, l === 'resources' ? p.s : undefined), false)
+      if (!s) return
+      engine.setMap(overlay(w, l, s), false)
+    } else engine.setMap(overlay(w, l, l === 'resources' ? s : undefined), false)
     dirty = true
   }
   const points = new Map<number, [number, number]>()
@@ -343,7 +343,7 @@ export function Planet(p: PlanetProps) {
     }
     dirty = true
   }
-  onMount(() => {
+  onSettled(() => {
     ctl = { zoom: magnify, reset }
     p.ready(ctl)
     function useCanvas() {
@@ -372,7 +372,7 @@ export function Planet(p: PlanetProps) {
         canvas = next
         useCanvas()
         size()
-        apply()
+        apply(p.w, p.s, p.layer)
       },
       { once: true },
     )
@@ -387,32 +387,48 @@ export function Planet(p: PlanetProps) {
       { passive: false },
     )
     size()
-    createEffect(() => {
-      const w = p.w
+    frame = requestAnimationFrame(tick)
+    return () => {
+      ro.disconnect()
+      worker?.terminate()
+      active = false
+      cancelAnimationFrame(frame)
+      engine.dispose()
+      gsap.killTweensOf([view, host])
+    }
+  })
+  createEffect(
+    () => p.w,
+    (w) => {
       worker?.terminate()
       setPending(true)
       tex = terrain(w, 1)
       worker = new Surface()
       worker.onmessage = ({ data }) => {
         tex = data
-        apply()
+        apply(p.w, p.s, p.layer)
         setPending(false)
         worker?.terminate()
       }
       worker.onerror = () => setPending(false)
       worker.postMessage(w)
-    })
-    createEffect(() => {
-      void p.w
-      apply()
-    })
-    createEffect(() => {
-      cities = p.s ? settlements(p.w, p.s) : []
-      void p.selected
+      return () => worker?.terminate()
+    },
+  )
+  createEffect(
+    () => [p.w, p.layer, p.s] as const,
+    ([w, l, s]) => apply(w, s, l),
+  )
+  createEffect(
+    () => [p.w, p.s, p.selected] as const,
+    ([w, s]) => {
+      cities = s ? settlements(w, s) : []
       dirty = true
-    })
-    createEffect(() => {
-      const home = p.home
+    },
+  )
+  createEffect(
+    () => p.home,
+    (home) => {
       if (!reduced.matches) {
         const start = previousRect ?? host.getBoundingClientRect()
         requestAnimationFrame(() => {
@@ -431,17 +447,8 @@ export function Planet(p: PlanetProps) {
         })
       }
       if (home) setZoom(1)
-    })
-    frame = requestAnimationFrame(tick)
-    onCleanup(() => {
-      ro.disconnect()
-      worker?.terminate()
-      active = false
-      cancelAnimationFrame(frame)
-      engine.dispose()
-      gsap.killTweensOf([view, host])
-    })
-  })
+    },
+  )
   return (
     <div class="orb" ref={host}>
       <Show when={p.home && zoom() <= 1.06}>
@@ -458,7 +465,7 @@ export function Planet(p: PlanetProps) {
         class="disc"
         style={{ width: zoom() * 100 + '%' }}
         aria-label="Interactive planet. Use arrow keys to rotate, plus and minus to zoom, Enter to inspect, Home to reset."
-        tabIndex={0}
+        tabindex={0}
         role="application"
         onKeyDown={keyboard}
         onPointerDown={down}

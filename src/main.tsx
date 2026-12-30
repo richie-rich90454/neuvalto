@@ -1,16 +1,15 @@
 import {
   createSignal as signal,
   createMemo,
-  batch,
+  flush,
   For,
   Show,
   Switch,
   Match,
-  onCleanup,
   createEffect,
-  onMount,
+  onSettled,
 } from 'solid-js'
-import { render } from 'solid-js/web'
+import { render } from '@solidjs/web'
 import { gsap } from 'gsap'
 import {
   generate,
@@ -52,7 +51,8 @@ function createWorld(w: World): Session {
   return { w, h: [initial(w)], policy: balanced }
 }
 function App() {
-  const [session, save] = signal<Session>(createWorld(generate(presets[0].config)))
+  const first = createWorld(generate(presets[0].config))
+  const [session, save] = signal<Session>(first)
   const [page, setPage] = signal<Page>('Observatory'),
     [layer, setLayer] = signal<Layer>('terrain'),
     [region, pick] = signal(-1)
@@ -61,7 +61,7 @@ function App() {
     [menu, setMenu] = signal(false)
   const [modal, setModal] = signal<Modal>(),
     [note, message] = signal(''),
-    [draft, edit] = signal<Config>(session().w.c),
+    [draft, edit] = signal<Config>(first.w.c),
     [busy, setBusy] = signal(false)
   const [cursor, seek] = signal(0),
     [running, play] = signal(false),
@@ -127,44 +127,43 @@ function App() {
     else fn()
   }
   function go(next: Page) {
-    batch(() => {
-      play(false)
-      pick(-1)
-      setMenu(false)
-      if (next === 'Divergence' && !session().exp) {
-        const t = Math.min(
-          session().h.length - 1,
-          limit - 1,
-          page() === 'Civilization' ? cursor() : limit,
-        )
-        save((s) => ({ ...s, exp: branch(s.h, t) }))
-        selectSide('a')
-      }
-      if (page() !== next) {
-        setLayer('terrain')
-        camera.reset()
-        if (matchMedia('(max-width:800px),(max-aspect-ratio:4/5)').matches) window.scrollTo(0, 0)
-      }
-      setPage(next)
-      if (gen()) edit(world().c)
-      seek(end())
-      setGuide(0)
-    })
+    play(false)
+    pick(-1)
+    setMenu(false)
+    if (next === 'Divergence' && !session().exp) {
+      const t = Math.min(
+        session().h.length - 1,
+        limit - 1,
+        page() === 'Civilization' ? cursor() : limit,
+      )
+      save((s) => ({ ...s, exp: branch(s.h, t) }))
+      selectSide('a')
+      flush()
+    }
+    if (page() !== next) {
+      setLayer('terrain')
+      camera.reset()
+      if (matchMedia('(max-width:800px),(max-aspect-ratio:4/5)').matches) window.scrollTo(0, 0)
+    }
+    setPage(next)
+    flush()
+    if (gen()) edit(world().c)
+    seek(end())
+    setGuide(0)
   }
   function startDemo() {
     const w = world().c === presets[0].config ? world() : generate(presets[0].config)
     const s = createWorld(w)
     s.h = advance(w, s.h, balanced, 30)
-    batch(() => {
-      save(s)
-      selectSide('a')
-      setDemoMode(true)
-      setLayer('terrain')
-      go('Civilization')
-      setMetric('population')
-      setGuide(1)
-      setPause(reduced.matches)
-    })
+    save(s)
+    selectSide('a')
+    setDemoMode(true)
+    setLayer('terrain')
+    flush()
+    go('Civilization')
+    setMetric('population')
+    setGuide(1)
+    setPause(reduced.matches)
   }
   function demo() {
     if (dialog.open) close()
@@ -173,20 +172,19 @@ function App() {
   function fork(curated = false) {
     const begin = () => {
       const t = curated ? 30 : cursor()
-      batch(() => {
-        save((s) => ({
-          ...s,
-          exp: branch(
-            s.h,
-            t,
-            curated ? industrial : s.policy,
-            !curated && s.policy.every((v, i) => v === balanced[i]) ? industrial : balanced,
-          ),
-        }))
-        selectSide('a')
-        go('Divergence')
-        setGuide(curated ? 2 : 0)
-      })
+      save((s) => ({
+        ...s,
+        exp: branch(
+          s.h,
+          t,
+          curated ? industrial : s.policy,
+          !curated && s.policy.every((v, i) => v === balanced[i]) ? industrial : balanced,
+        ),
+      }))
+      selectSide('a')
+      flush()
+      go('Divergence')
+      setGuide(curated ? 2 : 0)
     }
     if (session().exp)
       ask('Replace the existing comparison? Your original history will stay intact.', begin)
@@ -197,15 +195,14 @@ function App() {
       setBusy(true)
       setTimeout(() => {
         const fresh = createWorld(generate(next))
-        batch(() => {
-          save(fresh)
-          edit(next)
-          setDemoMode(false)
-          pick(-1)
-          camera.reset()
-          setBusy(false)
-          if (enter) go('Civilization')
-        })
+        save(fresh)
+        edit(next)
+        setDemoMode(false)
+        pick(-1)
+        camera.reset()
+        setBusy(false)
+        flush()
+        if (enter) go('Civilization')
         status('World generated · Seed ' + next.seed)
       }, 40)
     })
@@ -216,30 +213,29 @@ function App() {
         ? 'Return both futures to the branch year? The original history will stay intact.'
         : 'Restart from Year 0? This clears both history and the comparison.',
       () => {
-        batch(() => {
-          if (dual()) save((s) => ({ ...s, exp: branch(s.h, exp().start, exp().pa, exp().pb) }))
-          else {
-            save(createWorld(world()))
-            setDemoMode(false)
-          }
-          seek(base())
-          setGuide(0)
-          pick(-1)
-        })
+        if (dual()) save((s) => ({ ...s, exp: branch(s.h, exp().start, exp().pa, exp().pb) }))
+        else {
+          save(createWorld(world()))
+          setDemoMode(false)
+        }
+        flush()
+        seek(base())
+        setGuide(0)
+        pick(-1)
       },
     )
   }
   function step(n: number) {
-    batch(() => {
-      if (dual()) save((s) => ({ ...s, exp: run(s.w, s.exp!, n) }))
-      else save((s) => ({ ...s, h: advance(s.w, s.h, s.policy, n) }))
-      seek(end())
-      if (end() >= limit) play(false)
-      if (dual() && guide() === 2 && cursor() - base() >= 100) {
-        setGuide(3)
-        setMetric('output')
-      }
-    })
+    if (dual()) save((s) => ({ ...s, exp: run(s.w, s.exp!, n) }))
+    else save((s) => ({ ...s, h: advance(s.w, s.h, s.policy, n) }))
+    flush()
+    seek(end())
+    flush()
+    if (end() >= limit) play(false)
+    if (dual() && guide() === 2 && cursor() - base() >= 100) {
+      setGuide(3)
+      setMetric('output')
+    }
   }
   function inspect(t: number) {
     play(false)
@@ -269,15 +265,14 @@ function App() {
       const s = decode(data)
       close()
       replace('Restore this world?', () => {
-        batch(() => {
-          save(s)
-          setDemoMode(false)
-          setGuide(0)
-          selectSide('a')
-          go(s.exp ? 'Divergence' : 'Civilization')
-          setLayer('terrain')
-          camera.reset()
-        })
+        save(s)
+        setDemoMode(false)
+        setGuide(0)
+        selectSide('a')
+        flush()
+        go(s.exp ? 'Divergence' : 'Civilization')
+        setLayer('terrain')
+        camera.reset()
         status('World restored')
       })
     } catch {
@@ -301,15 +296,17 @@ function App() {
       status('Full screen is unavailable in this browser.')
     }
   }
-  createEffect(() => {
-    if (running()) {
+  createEffect(
+    () => (running() ? speed() : 0),
+    (rate) => {
+      if (!rate) return
       const task = setInterval(() => {
         if (!document.hidden) step(1)
-      }, 1000 / speed())
-      onCleanup(() => clearInterval(task))
-    }
-  })
-  onMount(() => {
+      }, 1000 / rate)
+      return () => clearInterval(task)
+    },
+  )
+  onSettled(() => {
     const changed = () => setFull(!!document.fullscreenElement)
     const hide = () => {
       if (document.hidden) play(false)
@@ -323,25 +320,27 @@ function App() {
     document.addEventListener('fullscreenchange', changed)
     document.addEventListener('visibilitychange', hide)
     document.addEventListener('keydown', escape)
-    onCleanup(() => {
+    return () => {
       document.removeEventListener('fullscreenchange', changed)
       document.removeEventListener('visibilitychange', hide)
       document.removeEventListener('keydown', escape)
       clearTimeout(timer)
-    })
-  })
-  createEffect(() => {
-    const current = page()
-    if (current !== 'Observatory') {
-      panel.scrollTop = 0
-      if (!reduced.matches)
-        gsap.fromTo(
-          panel,
-          { opacity: 0.2, x: 18 },
-          { opacity: 1, x: 0, duration: 0.38, ease: 'power2.out', overwrite: true },
-        )
     }
   })
+  createEffect(
+    () => page(),
+    (current) => {
+      if (current !== 'Observatory') {
+        panel.scrollTop = 0
+        if (!reduced.matches)
+          gsap.fromTo(
+            panel,
+            { opacity: 0.2, x: 18 },
+            { opacity: 1, x: 0, duration: 0.38, ease: 'power2.out', overwrite: true },
+          )
+      }
+    },
+  )
   const commands = () => (
     <div class="camera">
       <Tool
@@ -495,7 +494,11 @@ function App() {
         <div class="switch" aria-label="Displayed timeline">
           <For each={['a', 'b'] as const}>
             {(id) => (
-              <button class={id} aria-pressed={side() === id} onClick={() => selectSide(id)}>
+              <button
+                class={id}
+                aria-pressed={side() === id ? 'true' : 'false'}
+                onClick={() => selectSide(id)}
+              >
                 {id.toUpperCase()} · {id === 'a' ? 'Baseline' : 'Alternative'}
               </button>
             )}
@@ -572,10 +575,10 @@ function App() {
       <Sky />
       <header>
         <button class="brand" aria-label="neuvalto home" onClick={() => go('Observatory')}>
-          <img src="./neuvalto.svg" alt="" />
+          <img src="/neuvalto.svg" alt="" />
           neuvalto
         </button>
-        <nav classList={{ open: menu() }}>
+        <nav class={{ open: menu() }}>
           <For each={nav}>
             {(k) => (
               <button aria-current={page() === k ? 'page' : undefined} onClick={() => go(k)}>
@@ -603,7 +606,7 @@ function App() {
           <button
             class="tool small-only"
             aria-label="Navigation"
-            aria-expanded={menu()}
+            aria-expanded={menu() ? 'true' : 'false'}
             onClick={() => setMenu(!menu())}
           >
             <Icon name={menu() ? 'close' : 'menu'} />
@@ -980,11 +983,10 @@ function App() {
                   ask('Erase the neuvalto save on this device and return to Terra?', () => {
                     try {
                       localStorage.removeItem(key)
-                      batch(() => {
-                        save(createWorld(generate(presets[0].config)))
-                        setDemoMode(false)
-                        go('Observatory')
-                      })
+                      save(createWorld(generate(presets[0].config)))
+                      setDemoMode(false)
+                      flush()
+                      go('Observatory')
                       status('neuvalto data reset')
                     } catch {
                       status('Could not clear local storage')

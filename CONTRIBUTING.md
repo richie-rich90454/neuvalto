@@ -4,17 +4,17 @@ Thanks for your interest. Issues and pull requests are welcome.
 
 ## Development setup
 
-Requires Node.js 22.12+ or 24 and npm.
+Requires Node.js 22.12+ or 24 and pnpm (pinned via `packageManager`).
 
 ```sh
-npm ci
-npm run dev
+pnpm install --frozen-lockfile
+pnpm dev
 ```
 
 ## Before opening a pull request
 
-- Run the tests: `npm test`
-- Type-check and build: `npm run build`
+- Run the tests: `pnpm test`
+- Type-check and build: `pnpm build`
 - Keep changes focused. One logical change per pull request.
 - Match the existing style. There is no separate lint step; the build's type check is the gate.
 

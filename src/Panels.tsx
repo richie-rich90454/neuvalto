@@ -17,10 +17,12 @@ import {
 
 export function Budget(p: { value: Policy; change: (v: Policy) => void; label: string }) {
   const [custom, customize] = createSignal(false)
-  createEffect(() => {
-    void p.label
-    customize(false)
-  })
+  createEffect(
+    () => p.label,
+    () => {
+      customize(false)
+    },
+  )
   const select = (v: string) => {
     customize(!strategies[v])
     if (strategies[v]) p.change(strategies[v])

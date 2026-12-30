@@ -15,19 +15,19 @@ A browser-only computational exhibition. Generate a fictional planet, develop a 
 
 ## Run locally
 
-Use Node.js 22.12+ or 24 and npm. The dependency versions are locked. From the extracted project directory, run the following.
+Use Node.js 22.12+ or 24 and pnpm (pinned via `packageManager` and Corepack). From the extracted project directory, run the following.
 
 ```sh
-npm ci
-npm run dev
+pnpm install --frozen-lockfile
+pnpm dev
 ```
 
 Open the local URL Vite prints. To test the model, type-check, build and serve the production version, use these commands.
 
 ```sh
-npm test
-npm run build
-npm run preview
+pnpm test
+pnpm build
+pnpm preview
 ```
 
 ## Static hosting
